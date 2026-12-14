@@ -364,6 +364,14 @@ Time Series}
   \end{itemize}
 \end{frame}
 
+\begin{frame}{GPFA model sketch}
+
+    \begin{center}
+        \includegraphics[width=10cm]{figures/gp.png}
+    \end{center}
+
+\end{frame}
+
 \begin{frame}{GPFA generative model (1/2)}
 
     \small
@@ -435,7 +443,7 @@ By maximizing the following lower bound we estimate the approximate posterior di
 
 \end{frame}
 
-\begin{frame}{Approximate posteriors}
+\begin{frame}{svGPFA approximate posteriors}
 
 	\footnotesize
 	To evaluate the previous lower bound we need the approximate posterior of
@@ -446,6 +454,175 @@ By maximizing the following lower bound we estimate the approximate posterior di
 			q(h_{nr}(\cdot))&=\mathcal{GP}\left(\tilde\mu_{nr}(\cdot),\tilde\kappa_{nr}(\cdot,\cdot)\right)\\
 			\tilde\mu_{nr}(t)&=\sum_{k=1}^Kc_{nk}\breve\mu_{kr}(t)+d_n\\
 			\tilde\kappa_{nr}(t,t')&=\sum_{k=1}^Kc_{nk}^2\breve\kappa_{kr}(t,t')
+		\end{aligned}
+	\end{equation*}
+
+	where $\breve\mu_{kr}(t)$ and $\breve\kappa_{kr}(t,t')$ are the mean and
+	covariance functions of the approximate posterior of the latents:
+
+	\begin{equation*}
+		\begin{aligned}
+			q(x_{kr}(\cdot))&=\mathcal{GP}\left(\breve\mu_{kr}(\cdot),\breve\kappa_{kr}(\cdot,\cdot)\right)\\
+			\breve\mu_{kr}(t)&=\kappa_k(t,z_{kr})(K_{zz}^{kr})^{-1}\mathbf{m}_{kr},\\
+			\breve\kappa_{kr}(t,t')&=\kappa_k(t,t')+\kappa_k(t,z_{kr})\left((K_{zz}^{kr})^{-1}S_{kr}(K_{zz}^{kr})^{-1}-(K_{zz}^{kr})^{-1}\right)\kappa_k(z_{kr},t')
+		\end{aligned}
+	\end{equation*}
+
+	\normalsize
+\end{frame}
+
+\begin{frame}{svGPFA expected log-likelihood}
+
+	\footnotesize
+For the calculation of the lower bound we need to calculate the expected log
+likelihood $\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log
+p(y_{nr}|h_{nr}(\cdot))\right\}$, where $y_{nr}$ are the spikes times of neuron
+$n$ in trial $r$: $y_{nr}=\{t_1,\ldots,t_{\Phi(n,r)}\}$. We use a point-process
+likelihood function:
+
+\begin{align*}
+    p(y_{nr}|\lambda_{nr}(\cdot))=\exp\left(-\int_0^{\mathcal{T}_r}\lambda_{nr}(t)dt\right)\prod_{i=1}^{\Phi(n,r)}\lambda_{nr}(t_i)
+\end{align*}
+
+\noindent with $\lambda_{nr}(t)=g(h_{nr}(t))$, $\mathcal{T}_r$ the
+duration of trial $r$, and $\Phi(n,r)$ the number of spikes of neuron $n$ in
+trial $r$. Then the expected log likelihood is:
+
+\begin{align*}
+    \mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log
+    p(y_{nr}|h_{nr}(\cdot))\right\}=&-\int_0^{\mathcal{T}_r}\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left[g(h_{nr}(t))\right]dt+\\
+	&\quad\sum_{i=1}^{\Phi(n,r)}\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left[\log(h_{nr}(t_i))\right]
+\end{align*}
+	\normalsize
+
+\end{frame}
+
+\begin{frame}{My Contributions to svGPFA}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Software \& Reproducibility}
+      \begin{itemize}
+        \item \textbf{Dual backends:} built an initial object-oriented PyTorch implementation followed by a vectorized \textbf{JAX} backend for GPU acceleration.
+        \item \textbf{Open-source package:} created and maintain \href{https://github.com/joacorapela/svGPFA}{\texttt{github.com/joacorapela/svGPFA}} with Sphinx \href{https://joacorapela.github.io/svGPFA/}{documentation} and diagnostic visualizations.
+		\item \textbf{Automated regression testing:} wrote unit tests verifying that parameter and latent estimates on simulated data reproduce trusted reference outputs across code changes.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{Inference \& Empirical Validation}
+      \begin{itemize}
+        \item \textbf{Full Cholesky variational covariance:} replaced a rank-1 plus diagonal approximation with a full Cholesky factor for inducing-point covariances, substantially increasing the ELBO.
+        \item \textbf{Simulation benchmarks:} verified accurate recovery of latent trajectories and parameters against ground truth.
+        \item \textbf{Neural applications:} evaluated on large-scale population electrophysiology recordings (e.g., striatum and motor cortex).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ongoing svGPFA Developments}
+  \begin{itemize}
+    \item \textbf{Analytical gradients:} deriving closed-form gradients to reduce memory overhead and improve optimization stability over autodiff.
+    \item \textbf{Whitened variational representation:} decoupling variational parameters from inducing locations and kernel hyperparameters, making the $\operatorname{KL}$ term independent of both and improving conditioning and runtime.
+    \item \textbf{Natural gradient updates:} accelerating convergence of the variational inducing-point parameters.
+    \item \textbf{Automatic Relevance Determination (ARD):} sparsity-inducing priors on embedding columns to infer effective latent dimensionality.
+    \item \textbf{Experimental design matrix:} incorporating known task and stimulus regressors directly into the generative model to capture experimental structure and perform MVPA with spikes (next section).
+  \end{itemize}
+\end{frame}
+
+\section{A proposal for a generative multi-factor Multivariate Pattern Analysis model}
+
+\begin{frame}{GPFA-MVPA generative model (1/2)}
+
+    \small
+svGPFA infers $K$ latent variables for $R$ trials in the form of Gaussian
+processes:
+
+\begin{align*}
+    x_k^{(r)}(t)\sim GP(\mu_k(t), \kappa_k(t,t'))\quad k=1,\ldots,K
+\end{align*}
+
+We concatenate the latent variables $x_k^{(r)}(t)$ into a latent vector
+$\mathbf{x}^{(r)}(t)$:
+
+\begin{align*}
+    \mathbf{x}^{(r)}(t)=\left[\begin{array}{c}
+        x_1^{(r)}(t)\\
+                            \vdots\\
+                            x_K^{(r)}(t)
+                        \end{array}\right]
+\end{align*}
+
+The latent variables are combined linearly to produced the log pre-intensity,
+$\mathbf{h}^{(r)}(t)$:
+
+\begin{align*}
+    \mathbf{h}^{(r)}(t)&=B\mathcolor{red}{G}D(t)+C\mathcolor{red}{X(t)}+\mathbf{d}\\
+	\text{where}&B\in\mathbb{R}^{N\times P},\;G\in\mathbb{R}^{P\times F},\;D(t)\in\mathbb{R}^F
+\end{align*}
+
+    \normalsize
+
+\end{frame}
+
+
+\begin{frame}{MVPA-GPFA generative process (2/2)}
+
+    \small
+We use:
+
+\begin{align*}
+	P(G)=\prod_{p=1}^P\prod_{f=1}^Fp(G[p,f])\quad\text{with}\quad p(G[p,f])=\mathcal{N}(G[p,f]|0,\sigma_p^2)
+\end{align*}
+
+The log pre-intensity of neuron $n$ and trial $r$ is exponentiated to produce the conditional
+intensity function of neuron $n$ and trial $r$:
+
+\begin{align*}
+    \lambda_n^{(r)}(t)=\exp(h_n^{(r)}(t))
+    \label{eq:cif}
+\end{align*}
+
+The conditional intensity function of neuron $n$ in trial $r$ is used to calculate the
+probability of spikes $\{t_{i,n}\}_{i=1}^{\Phi(n,r)}$ in a trial $r$ of length $\tau$:
+
+\begin{align*}
+    P(\{t_{i,n}^{(r)}\}_{i=1}^{\Phi(n,r)}|\lambda_n^{(r)}(t))=\exp\left(-\int_0^\tau\lambda_n^{(r)}(t)dt\right)\prod_{i=1}^{\Phi(n,r)}\lambda_n^{(r)}(t_{i,n})
+\end{align*}
+
+    \normalsize
+
+\end{frame}
+
+\begin{frame}{Inverting the MVPA-GPFA generative model}
+
+By maximizing the following lower bound we estimate the approximate posterior distribution on the latent processes $\{x_k^{(r)}(\cdot)\}$ and of the bottleneck matrix $G$:
+
+	\footnotesize
+	\begin{align*}
+        \log p(\mathcal{Y})\ge&\sum_{n=1}^N\sum_{r=1}^R\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log p(y_{nr}|h_{nr}(\cdot))\right\}\\
+		&-\sum_{r=1}^R\sum_{k=1}^KKL(q(\mathbf{u}_{kr})||p(\mathbf{u}_{kr}))\\
+		&-\sum_{p=1}^P\sum_{f=1}^{F}KL(q(b[n,f])||p(b[n,f]))
+	\end{align*}
+	\normalsize
+
+	To derive this variational lower bound I used
+$Q(G)=\prod_{p=1}^P\prod_{f=1}^Fq(G[p,f])$ with
+$q(G[p,f])=\mathcal{N}(G[p,f]|m_{pf},s_{pf}^2)$.
+
+\end{frame}
+
+\begin{frame}{MVPA-GPFA approximate posteriors}
+
+	\footnotesize
+	To evaluate the previous lower bound we need the approximate posterior of
+	the log-pre-intensity, $q\left(h_{nr}(\cdot)\right)$:
+
+	\begin{equation*}
+		\begin{aligned}
+			q(h_{nr}(\cdot))&=\mathcal{GP}\left(\tilde\mu_{nr}(\cdot),\tilde\kappa_{nr}(\cdot,\cdot)\right)\\
+			\tilde\mu_{nr}(t)&=\sum_{p=1}^P\sum_{f=1}^fB[n,p]D(t)[f]m_{pf}+\sum_{k=1}^Kc_{nk}\breve\mu_{kr}(t)+d_n\\
+			\tilde\kappa_{nr}(t,t')&=\sum_{p=1}^P\sum_{f=1}^f(B[n,p]D(t)[f])^2s_{pf}^2+\sum_{k=1}^Kc_{nk}^2\breve\kappa_{kr}(t,t')
 		\end{aligned}
 	\end{equation*}
 
@@ -489,63 +666,6 @@ trial $r$. Then the expected log likelihood is:
 
 \end{frame}
 
-\begin{frame}{My Contributions to \texttt{svGPFA}}
-  \footnotesize
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{Software \& Reproducibility}
-      \begin{itemize}
-        \item \textbf{Dual backends:} built an initial object-oriented PyTorch implementation followed by a vectorized \textbf{JAX} backend for GPU acceleration.
-        \item \textbf{Open-source package:} maintained \href{https://github.com/joacorapela/svGPFA}{\texttt{github.com/joacorapela/svGPFA}} with Sphinx \href{https://joacorapela.github.io/svGPFA/}{documentation} and diagnostic visualizations.
-		\item \textbf{Automated regression testing:} wrote unit tests verifying that parameter and latent estimates on simulated data reproduce trusted reference outputs across code changes.
-      \end{itemize}
-    \end{column}
-
-    \begin{column}{0.48\textwidth}
-      \textbf{Inference \& Empirical Validation}
-      \begin{itemize}
-        \item \textbf{Full Cholesky variational covariance:} replaced a rank-1 plus diagonal approximation with a full Cholesky factor for inducing-point covariances, substantially increasing the ELBO.
-        \item \textbf{Simulation benchmarks:} verified accurate recovery of latent trajectories and parameters against ground truth.
-        \item \textbf{Neural applications:} evaluated on large-scale population electrophysiology recordings (e.g., striatum and motor cortex).
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Ongoing \texttt{svGPFA} Developments}
-  \begin{itemize}
-    \item \textbf{Analytical gradients:} deriving closed-form gradients to reduce memory overhead and improve optimization stability over autodiff.
-    \item \textbf{Whitened variational representation:} decoupling variational parameters from inducing locations and kernel hyperparameters, making the $\operatorname{KL}$ term independent of both and improving conditioning and runtime.
-    \item \textbf{Natural gradient updates:} accelerating convergence of the variational inducing-point parameters.
-    \item \textbf{Automatic Relevance Determination (ARD):} sparsity-inducing priors on embedding columns to infer effective latent dimensionality.
-    \item \textbf{Experimental design matrix:} incorporating known task and stimulus regressors directly into the generative model to capture experimental structure and perform MVPA with spikes (next slide).
-  \end{itemize}
-\end{frame}
-
-\section{Forecasting replay in the striatum with latent variables models}
-
-\section{A proposal for multi-factor Multivariate Pattern Analysis separating
-  confounds from relevant effects}
-
 \section{Final remarks}
 
-\begin{frame}{Sparse Variational Gaussian Process Factor Analysis (svGPFA) -- the base
-    model}
-
-    \textbf{svGPFA} infers \textbf{continuous latent processes} generating
-    neural populations activity using \textbf{point-process measurements}
-    (without binning) in \textbf{single trials}.
-
-
-\end{frame}
-
-\begin{frame}[allowframebreaks]{References}
-    \tiny
-    \bibliographystyle{apalike}
-    \bibliography{machinelearning,epilepsy,stats,gaussianProcesses,eeg,latentVariableModels,linearDynamicalSystems,longDurationExperimentation,replay,tracking,signalProcessing,largeScaleRecordings}
-\end{frame}
-
-%----------------------------------------------------------------------------------------
-
 \end{document} 
-%------------------------------------------------
