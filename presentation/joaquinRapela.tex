@@ -1,0 +1,616 @@
+
+\documentclass{beamer}
+
+\mode<presentation> {
+
+% The Beamer class comes with a number of default slide themes
+% which change the colors and layouts of slides. Below this is a list
+% of all the themes, uncomment each in turn to see what they look like.
+
+%\usetheme{default}
+%\usetheme{AnnArbor}
+%\usetheme{Antibes}
+%\usetheme{Bergen}
+%\usetheme{Berkeley}
+%\usetheme{Berlin}
+%\usetheme{Boadilla}
+%\usetheme{CambridgeUS}
+% \usetheme{Copenhagen}
+%\usetheme{Darmstadt}
+%\usetheme{Dresden}
+%\usetheme{Frankfurt}
+%\usetheme{Goettingen}
+%\usetheme{Hannover}
+%\usetheme{Ilmenau}
+%\usetheme{JuanLesPins}
+%\usetheme{Luebeck}
+%\usetheme{Madrid}
+%\usetheme{Malmoe}
+%\usetheme{Marburg}
+%\usetheme{Montpellier}
+\usetheme{PaloAlto}
+%\usetheme{Pittsburgh}
+%\usetheme{Rochester}
+%\usetheme{Singapore}
+%\usetheme{Szeged}
+%\usetheme{Warsaw}
+
+% As well as themes, the Beamer class has a number of color themes
+% for any slide theme. Uncomment each of these in turn to see how it
+% changes the colors of your current slide theme.
+
+%\usecolortheme{albatross}
+%\usecolortheme{beaver}
+%\usecolortheme{beetle}
+%\usecolortheme{crane}
+%\usecolortheme{dolphin}
+%\usecolortheme{dove}
+%\usecolortheme{fly}
+%\usecolortheme{lily}
+%\usecolortheme{orchid}
+%\usecolortheme{rose}
+%\usecolortheme{seagull}
+%\usecolortheme{seahorse}
+%\usecolortheme{whale}
+%\usecolortheme{wolverine}
+
+%\setbeamertemplate{footline} % To remove the footer line in all slides uncomment this line
+%\setbeamertemplate{footline}[page number] % To replace the footer line in all slides with a simple slide count uncomment this line
+
+%\setbeamertemplate{navigation symbols}{} % To remove the navigation symbols from the bottom of all slides uncomment this line
+}
+
+\hypersetup{colorlinks=true,linkcolor=red,filecolor=magenta,urlcolor=cyan}
+\usepackage{graphicx} % Allows including images
+\usepackage{booktabs} % Allows the use of \toprule, \midrule and \bottomrule in tables
+\usepackage[authoryear]{natbib}
+\usepackage{apalike}
+\usepackage{comment}
+\usepackage{bm}
+% \usepackage{enumitem}
+% \setlist[itemize]{topsep=0pt,before=\leavevmode\vspace{-1.5em}}
+% \setlist[description]{style=nextline}
+\usepackage{amsthm}
+\usepackage{media9}
+\usepackage{algpseudocode}
+\usepackage[T1]{fontenc}
+% \usepackage{multimedia}
+\usepackage{fontawesome5}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{tikz}
+\usepackage{svg}
+\usetikzlibrary {positioning}
+ \usetikzlibrary{overlay-beamer-styles}
+% Source - https://tex.stackexchange.com/a/5255
+% Posted by Jan Hlavacek, modified by community. See post 'Timeline' for change history
+% Retrieved 2026-10-27, License - CC BY-SA 3.0
+
+% \usepackage{amsmath}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{orange},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    xleftmargin=0.5em,
+    xrightmargin=0.5em
+}
+
+\newtheorem{claim}{Claim}
+
+\newenvironment{rowvector}
+ {\bm{[}\begin{matrix}}
+ {\end{matrix}\bm{]}}
+
+
+% Fix the left content panel
+\makeatletter
+\setbeamertemplate{sidebar \beamer@sidebarside}{
+  \beamer@tempdim=\beamer@sidebarwidth%
+  \advance\beamer@tempdim by -6pt%
+  \insertverticalnavigation{\beamer@sidebarwidth}%
+  \vfill
+  \ifx\beamer@sidebarside\beamer@lefttext%
+  \else%
+    \usebeamercolor{normal text}%
+    \llap{\usebeamertemplate***{navigation symbols}\hskip0.1cm}%
+    \vskip2pt%
+  \fi%
+}
+\makeatother
+
+% Customize button background, text color, and border
+\setbeamercolor{button}{bg=structure.fg!20, fg=black}
+\setbeamercolor{button border}{fg=structure.fg!50!black}
+
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\title[Probabilistic Modeling]{Probabilistic Modeling of Neural and Behavioral
+Time Series}
+
+\subtitle{From State-Space Models to Sparse Variational Gaussian Process Factor Analysis}
+
+\author{Joaqu\'{i}n Rapela} % Your name
+\institute[] % Your institution as it will appear on the bottom of every slide, may be shorthand to save space
+{
+}
+\date{December 15, 2026} % Date, can be changed to a custom date
+
+\AtBeginSection[]
+  {
+     \begin{frame}<beamer>
+     \frametitle{Contents}
+         \tableofcontents[currentsection,hideothersubsections]
+     \end{frame}
+  }
+
+\begin{document}
+
+\begin{frame}
+\titlepage % Print the title page as the first slide
+\end{frame}
+
+\begin{frame}
+\frametitle{Contents} % Table of contents slide, comment this block out to remove it
+\tableofcontents % Throughout your presentation, if you choose to use \section{} and \subsection{} commands, these will automatically be printed on this slide as an overview of your presentation
+\end{frame}
+
+%----------------------------------------------------------------------------------------
+%	PRESENTATION SLIDES
+%----------------------------------------------------------------------------------------
+
+\section{State Space Models}
+
+\begin{frame}
+    \frametitle{The linear dynamical system (LDS) model}
+
+    \begin{alignat*}{4}
+        \mathbf{x}_n &= A \mathbf{x}_{n-1}+\mathbf{w}_n\quad && \mathbf{w}_n\sim
+        N(\mathbf{w}_n|\mathbf{0}, Q)\quad && \mathbf{x}_n\in\mathbb{R}^M&&\\
+        \mathbf{y}_n &= C \mathbf{x}_{n}+\mathbf{v}_n\quad && \mathbf{v}_n\sim
+        N(\mathbf{v}_n|\mathbf{0}, R)\quad && \mathbf{y}_n\in\mathbb{R}^P&&\quad n=1\ldots N\\
+        \mathbf{x}_0 &\sim N(\mathbf{w}_n|\mathbf{m}_0, V_0) && &&
+    \end{alignat*}
+
+    $\{\mathbf{x}_0, \mathbf{v}_n, \mathbf{w}_n\}_{n=1}^N$ uncorrelated
+
+    \begin{figure}[h]
+        \begin{center}
+            \includegraphics[width=4in]{figures/ldsGraphicalModel.pdf}
+        \end{center}
+    \end{figure}
+
+    \textcolor{red}{$\{\mathbf{x}_0, \mathbf{x}_n, \mathbf{y}_n\}_{n=1}^N$ jointly normal}
+
+    \note[itemize] {
+        \scriptsize
+
+        \item An observation $\mathbf{y}_n$ of a LDS is linear transformation
+            of a latent variable $\mathbf{x}_n$ plus noise from a Gaussian
+            distribution with mean and covariance R
+
+        \item Latent variables follow an autoregressive model of order one.
+            That is, the latent variable at time $n$ is a linear transformation
+            of the latent at the previous time plus Gaussian noise with mean 0
+            and covariance Q.
+
+        \item The initial state is a Gaussian random variable with mean $m_0$
+            and covariance $V_0$.
+
+        \item The initial state and all noise random variables are
+            uncorrelated.
+
+        \item Here is the graphical model for linear dynamical systems.
+
+            This graphical model tell us that $x_n$ is dependent with
+            $x_{n-1}$, as we see in the state equation, and that $y_n$ is
+            dependent with $x_n$, as we see in the observation equation.
+
+            Also, the D-separation property tell us two key independence
+            properties of the joint distribution of states and observations.
+            First, it show us that $x_{n+1}$ in independent of all previous x's,
+            given $x_n$. This is call the Markov property. Second, it tell us
+            that, given $x_n$, $y_n$ is independent of all previous and future
+            observations.
+
+            \normalsize
+        }
+
+\end{frame}
+
+\begin{frame}{Relevance of Linear Dynamical Systems}
+
+    \begin{itemize}
+
+        \item Invented by Rudolph Kalman in 1960, was a key component of the
+            Apollo program that took the first man to the moon in 1965.
+
+        \item Rudolf Kalman received the 2008 Draper Prize from the National
+            Academy of Engineering ``\textit{for the development and
+            dissemination of the optimal digital technique (known as the Kalman
+            filter) that is pervasively used to control a vast array of
+            consumer, health, commercial, and defence products.}'',
+
+        \item It is a fundamental building block for statistical inference in
+            time series data, as the linear regression model is for inference
+            in IID data.
+
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Linear Dynamical Systems repository}
+
+    \href{https://github.com/joacorapela/ssm}{https://github.com/joacorapela/ssm}
+
+    \begin{itemize}
+
+        \item inference (filtering, smoothing, forecasting, missing
+            observations),
+
+        \item learning (expectation maximisations, gradient ascent),
+
+        \item documentation (e.g., detailed and elegant \href{}{derivation of
+            the Kalman filter algorithm}),
+
+        \item \href{https://joacorapela.github.io/ssm/auto_examples/index.html}{validations
+            with simulated and empirical data}.
+
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Applications of Linear Dynamical Systems}
+
+    \begin{itemize}
+
+        \item Behavior (physics-informed models):
+
+            \begin{itemize}
+
+                \item
+                    \href{https://www.sainsburywellcome.org/content/aeon}{Aeon}
+                    inferring mouse kinematics during long-duration,
+                    naturalistic and continual experiments;
+                    \href{https://www.biorxiv.org/content/10.1101/2025.07.31.664513v1}{preprint}.
+
+                \item \href{https://bonsai-rx.org/machinelearning/}{Bonsai.ML}:
+                    a machine learning package inside the Bonsai ecosystem for
+                    real-time experimental control (\href{
+                        https://gtr.ukri.org/find-research-and-innovation/project/1abb1f50-2405-4446-ad31-2030eff0e6f0}{supported
+                    by the BBSRC}).
+
+            \end{itemize}
+
+        \item Neural latents (physics-agnostic models):
+
+            \begin{itemize}
+
+                \item collaborations with SWC researchers (e.g., 
+                    modeling long-range cortical communication with
+                    \href{https://www.cshl.edu/research/faculty-staff/mitra-javadzadeh/}{Dr.~Mitra Javadsadeh}, CoSyNe oral presentation,
+                    2022; opening careers in science)
+
+                \item using latent variables to detect replay in the striatum
+                    in real time,
+                    Prof.~Marcus Stephenson Jones, Sainsbury Wellcome Centre.
+                    More below.
+
+            \end{itemize}
+
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Teaching on Linear Dynamical Systems}
+
+    \begin{itemize}
+
+        \item 2023:
+            \href{https://www.gatsby.ucl.ac.uk/~rapela/neuroinformatics/2023/ldsLecture/ldsForNeuro.pdf}{Guest
+            lecture} on the course
+            \href{https://www.ucl.ac.uk/brain-sciences/cortexlab/courses/neur0019-neural-code}{Neuroinformatics}
+            at University College London.
+
+        \item 2026:
+            \href{https://www.gatsby.ucl.ac.uk/~rapela/itba2026/ldsForNeuro.pdf}{Guest
+            lecture} on the course Neuroscience Data Analysis at the
+            \href{https://www.itba.edu.ar/}{Instituto Tencnológico de Buenos
+            Aires}, Argentina.
+
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Pros and Cons of Linear Dynamical Systems}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Pros}
+      \begin{itemize}
+        \item \textbf{Exact inference:} closed-form Kalman filtering and RTS smoothing.
+        \item \textbf{Linear time complexity:} scales as $O(T)$ in sequence length.
+        \item \textbf{Online capable:} causal filtering on streaming data.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{Cons}
+      \begin{itemize}
+        \item \textbf{Linearity:} restricts state transitions and observation mappings to be linear.
+        \item \textbf{Gaussian assumptions:} requires Gaussian transition and observation noise.
+        \item \textbf{Poor fit for spikes:} forces wide binning windows, blurring fast neural dynamics.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Sparse Variational Gaussian Process Factor Analysis (svGPFA)}
+
+\begin{frame}{Motivations for svGPFA}
+  \begin{itemize}
+    \item \textbf{Direct point-process inference:} models spike times directly via non-Gaussian likelihoods without wide binning windows.
+    \item \textbf{Flexible continuous-time dynamics:} replaces linear Markov transitions with smooth, kernel-defined GP trajectories.
+    \item \textbf{Single-trial resolution:} extracts latent neural trajectories on individual trials rather than trial averages.
+    \item \textbf{Tractable scalability:} uses sparse variational inducing points to handle non-conjugate likelihoods and long recordings.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{GPFA generative model (1/2)}
+
+    \small
+svGPFA infers $K$ latent variables for $R$ trials in the form of Gaussian
+processes:
+
+\begin{align*}
+    x_k^{(r)}(t)\sim GP(\mu_k(t), \kappa_k(t,t'))\quad k=1,\ldots,K
+\end{align*}
+
+We concatenate the latent variables $x_k^{(r)}(t)$ into a latent vector
+$\mathbf{x}^{(r)}(t)$:
+
+\begin{align*}
+    \mathbf{x}^{(r)}(t)=\left[\begin{array}{c}
+        x_1^{(r)}(t)\\
+                            \vdots\\
+                            x_K^{(r)}(t)
+                        \end{array}\right]
+\end{align*}
+
+The latent variables are combined linearly to produced the log pre-intensity,
+$\mathbf{h}^{(r)}(t)$:
+
+\begin{align*}
+    \mathbf{h}^{(r)}(t)=C\mathbf{x}^{(r)}(t)+\mathbf{d}
+\end{align*}
+
+    \normalsize
+
+\end{frame}
+
+
+\begin{frame}{GPFA generative process (2/2)}
+
+    \small
+The log pre-intensity of neuron $n$ and trial $r$ is exponentiated to produce the conditional
+intensity function of neuron $n$ and trial $r$:
+
+\begin{align*}
+    \lambda_n^{(r)}(t)=\exp(h_n^{(r)}(t))
+    \label{eq:cif}
+\end{align*}
+
+The conditional intensity function of neuron $n$ in trial $r$ is used to calculate the
+probability of spikes $\{t_{i,n}\}_{i=1}^{\Phi(n,r)}$ in a trial $r$ of length $\tau$:
+
+\begin{align*}
+    P(\{t_{i,n}^{(r)}\}_{i=1}^{\Phi(n,r)}|\lambda_n^{(r)}(t))=\exp\left(-\int_0^\tau\lambda_n^{(r)}(t)dt\right)\prod_{i=1}^{\Phi(n,r)}\lambda_n^{(r)}(t_{i,n})
+\end{align*}
+
+    \normalsize
+
+    \onslide<2>{\textcolor{red}{Variational inference inverts this generative
+    process and infers the latents $\{\mathbf{x}_k^{(r)}\}$ from the spike times
+    $\{t_{i,n}^{(r)}\}$}, as we outline next.}
+
+\end{frame}
+
+\begin{frame}{Inverting the svGPFA generative model}
+
+By maximizing the following lower bound we estimate the approximate posterior distribution on the latent processes $\{x_k^{(r)}(\cdot)\}$:
+
+	\footnotesize
+	\begin{align*}
+        \log p(\mathcal{Y})\ge\sum_{n=1}^N\sum_{r=1}^R\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log p(y_{nr}|h_{nr}(\cdot))\right\}-\sum_{r=1}^R\sum_{k=1}^KKL(q(\mathbf{u}_{kr})||p(\mathbf{u}_{kr}))
+	\end{align*}
+	\normalsize
+
+\end{frame}
+
+\begin{frame}{Approximate posteriors}
+
+	\footnotesize
+	To evaluate the previous lower bound we need the approximate posterior of
+	the log-pre-intensity, $q\left(h_{nr}(\cdot)\right)$:
+
+	\begin{equation*}
+		\begin{aligned}
+			q(h_{nr}(\cdot))&=\mathcal{GP}\left(\tilde\mu_{nr}(\cdot),\tilde\kappa_{nr}(\cdot,\cdot)\right)\\
+			\tilde\mu_{nr}(t)&=\sum_{k=1}^Kc_{nk}\breve\mu_{kr}(t)+d_n\\
+			\tilde\kappa_{nr}(t,t')&=\sum_{k=1}^Kc_{nk}^2\breve\kappa_{kr}(t,t')
+		\end{aligned}
+	\end{equation*}
+
+	where $\breve\mu_{kr}(t)$ and $\breve\kappa_{kr}(t,t')$ are the mean and
+	covariance functions of the approximate posterior of the latents:
+
+	\begin{equation*}
+		\begin{aligned}
+			q(x_{kr}(\cdot))&=\mathcal{GP}\left(\breve\mu_{kr}(\cdot),\breve\kappa_{kr}(\cdot,\cdot)\right)\\
+			\breve\mu_{kr}(t)&=\kappa_k(t,z_{kr})(K_{zz}^{kr})^{-1}\mathbf{m}_{kr},\\
+			\breve\kappa_{kr}(t,t')&=\kappa_k(t,t')+\kappa_k(t,z_{kr})\left((K_{zz}^{kr})^{-1}S_{kr}(K_{zz}^{kr})^{-1}-(K_{zz}^{kr})^{-1}\right)\kappa_k(z_{kr},t')
+		\end{aligned}
+	\end{equation*}
+
+	\normalsize
+\end{frame}
+
+\begin{frame}{Expected log-likelihood}
+
+	\footnotesize
+For the calculation of the lower bound we need to calculate the expected log
+likelihood $\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log
+p(y_{nr}|h_{nr}(\cdot))\right\}$, where $y_{nr}$ are the spikes times of neuron
+$n$ in trial $r$: $y_{nr}=\{t_1,\ldots,t_{\Phi(n,r)}\}$. We use a point-process
+likelihood function:
+
+\begin{align*}
+    p(y_{nr}|\lambda_{nr}(\cdot))=\exp\left(-\int_0^{\mathcal{T}_r}\lambda_{nr}(t)dt\right)\prod_{i=1}^{\Phi(n,r)}\lambda_{nr}(t_i)
+\end{align*}
+
+\noindent with $\lambda_{nr}(t)=g(h_{nr}(t))$, $\mathcal{T}_r$ the
+duration of trial $r$, and $\Phi(n,r)$ the number of spikes of neuron $n$ in
+trial $r$. Then the expected log likelihood is:
+
+\begin{align*}
+    \mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log
+    p(y_{nr}|h_{nr}(\cdot))\right\}=&-\int_0^{\mathcal{T}_r}\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left[g(h_{nr}(t))\right]dt+\\
+	&\quad\sum_{i=1}^{\Phi(n,r)}\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left[\log(h_{nr}(t_i))\right]
+\end{align*}
+	\normalsize
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{My contributions to svGPFA}
+
+	\begin{itemize}
+
+		\item developed a first object oriented Python
+		implementation in PyTorch,
+
+		\item created the svGPFA GitHub repository
+		\href{https://github.com/joacorapela/svGPFA}{https://github.com/joacorapela/svGPFA},
+
+		\item built the \href{https://joacorapela.github.io/svGPFA/}{initial
+		documentation}, and have great plans to improve it,
+
+		\item wrote extensive
+		\href{https://github.com/joacorapela/svGPFA/tree/master/src/svGPFA/stats/tests}{test
+		cases} (that have been essential for my psychological wellbeing),
+
+		\item developed a second functional and vectorised JAX implementation,
+		that substantially improved svGPFA's runtime performance in
+		accelerators (e.g., GPUs),
+
+		\item created visualisation functionality, that has been essential for
+		debugging purposes,
+
+		\item validated svGPFA with simulated data -- first I wanted to
+		convince myself that svGPFA worked as expected, 
+
+		\item evaluated svGPFA with several large neural population
+		electrophysiological recordings, in the search for a killer
+		svGPFA application,
+
+		\item found that a Cholesky representation of the inducing points
+		covariance, despite its large number of parameters, was a feasible
+		option, and that lead to substantial lower bound increases, with
+		respect to an initial rank one plus diagonal representation.
+
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Ongoing svGPFA developments}
+
+	\begin{itemize}
+
+		\item manual calculation of gradients to further improve runtime and
+		memory performance, and optimisation stability (we are now using
+		automatic differentiation),
+
+		\item whitened variational representation (to improve the optimisation
+		landscape by reducing coupling between kernel and variational
+		parameters, and further improve runtime performance, as with this
+		representation KL term becomes independent of the inducing point and
+		kernel parameters),
+
+		\item use natural gradients for the estimation of variational
+		parameters,
+
+		\item use automatic relevance determination prior for the estimation of
+		the columns of embedding matrix,
+
+		\item add experimental covariates to the svGPFA generative model (for
+		MVPA on Neuropixels probes; more on this point below).
+
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{My Contributions to \texttt{svGPFA}}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Software \& Reproducibility}
+      \begin{itemize}
+        \item \textbf{Dual backends:} built an initial object-oriented PyTorch implementation followed by a vectorized \textbf{JAX} backend for GPU acceleration.
+        \item \textbf{Open-source package:} maintained \href{https://github.com/joacorapela/svGPFA}{\texttt{github.com/joacorapela/svGPFA}} with Sphinx \href{https://joacorapela.github.io/svGPFA/}{documentation} and diagnostic visualizations.
+		\item \textbf{Automated regression testing:} wrote unit tests verifying that parameter and latent estimates on simulated data reproduce trusted reference outputs across code changes.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{Inference \& Empirical Validation}
+      \begin{itemize}
+        \item \textbf{Full Cholesky variational covariance:} replaced a rank-1 plus diagonal approximation with a full Cholesky factor for inducing-point covariances, substantially increasing the ELBO.
+        \item \textbf{Simulation benchmarks:} verified accurate recovery of latent trajectories and parameters against ground truth.
+        \item \textbf{Neural applications:} evaluated on large-scale population electrophysiology recordings (e.g., striatum and motor cortex).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ongoing \texttt{svGPFA} Developments}
+  \begin{itemize}
+    \item \textbf{Analytical gradients:} deriving closed-form gradients to reduce memory overhead and improve optimization stability over autodiff.
+    \item \textbf{Whitened variational representation:} decoupling variational parameters from inducing locations and kernel hyperparameters, making the $\operatorname{KL}$ term independent of both and improving conditioning and runtime.
+    \item \textbf{Natural gradient updates:} accelerating convergence of the variational inducing-point parameters.
+    \item \textbf{Automatic Relevance Determination (ARD):} sparsity-inducing priors on embedding columns to infer effective latent dimensionality.
+    \item \textbf{Experimental design matrix:} incorporating known task and stimulus regressors directly into the generative model to capture experimental structure and perform MVPA with spikes (next slide).
+  \end{itemize}
+\end{frame}
+
+\section{Forecasting replay in the striatum with latent variables models}
+
+\section{A proposal for multi-factor Multivariate Pattern Analysis separating
+  confounds from relevant effects}
+
+\section{Final remarks}
+
+\begin{frame}{Sparse Variational Gaussian Process Factor Analysis (svGPFA) -- the base
+    model}
+
+    \textbf{svGPFA} infers \textbf{continuous latent processes} generating
+    neural populations activity using \textbf{point-process measurements}
+    (without binning) in \textbf{single trials}.
+
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+    \tiny
+    \bibliographystyle{apalike}
+    \bibliography{machinelearning,epilepsy,stats,gaussianProcesses,eeg,latentVariableModels,linearDynamicalSystems,longDurationExperimentation,replay,tracking,signalProcessing,largeScaleRecordings}
+\end{frame}
+
+%----------------------------------------------------------------------------------------
+
+\end{document} 
+%------------------------------------------------

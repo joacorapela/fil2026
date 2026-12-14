@@ -1,0 +1,6 @@
+*~
+*.bak
+presentation/*
+!presentation/joaquinRapela.tex
+!presentation/joaquinRapela.pdf
+
