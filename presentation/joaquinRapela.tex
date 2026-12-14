@@ -137,7 +137,7 @@
 \title[Probabilistic Modeling]{Probabilistic Modeling of Neural and Behavioral
 Time Series}
 
-\subtitle{From State-Space Models to Sparse Variational Gaussian Process Factor Analysis}
+\subtitle{From Linear Dynamical System to Sparse Variational Gaussian Process Factor Analysis}
 
 \author{Joaqu\'{i}n Rapela} % Your name
 \institute[] % Your institution as it will appear on the bottom of every slide, may be shorthand to save space
@@ -168,7 +168,7 @@ Time Series}
 %	PRESENTATION SLIDES
 %----------------------------------------------------------------------------------------
 
-\section{State Space Models}
+\section{Linear Dynamical Systems Models}
 
 \begin{frame}
     \frametitle{The linear dynamical system (LDS) model}
@@ -240,9 +240,9 @@ Time Series}
             filter) that is pervasively used to control a vast array of
             consumer, health, commercial, and defence products.}'',
 
-        \item It is a fundamental building block for statistical inference in
-            time series data, as the linear regression model is for inference
-            in IID data.
+        \item It is a \textcolor{red}{fundamental building block for
+            statistical inference in time series data}, as the linear
+            regression model is for inference in IID data.
 
     \end{itemize}
 
@@ -250,7 +250,9 @@ Time Series}
 
 \begin{frame}{Linear Dynamical Systems repository}
 
-    \href{https://github.com/joacorapela/ssm}{https://github.com/joacorapela/ssm}
+	\begin{center}
+		\href{https://github.com/joacorapela/ssm}{https://github.com/joacorapela/ssm}
+	\end{center}
 
     \begin{itemize}
 
@@ -259,7 +261,7 @@ Time Series}
 
         \item learning (expectation maximisations, gradient ascent),
 
-        \item documentation (e.g., detailed and elegant \href{}{derivation of
+        \item documentation (e.g., detailed and elegant \href{https://github.com/joacorapela/ssm/blob/master/docs/inference/ldsInference.pdf}{derivation of
             the Kalman filter algorithm}),
 
         \item \href{https://joacorapela.github.io/ssm/auto_examples/index.html}{validations
@@ -280,14 +282,13 @@ Time Series}
                 \item
                     \href{https://www.sainsburywellcome.org/content/aeon}{Aeon}
                     inferring mouse kinematics during long-duration,
-                    naturalistic and continual experiments;
-                    \href{https://www.biorxiv.org/content/10.1101/2025.07.31.664513v1}{preprint}.
+                    naturalistic and continual
+                    experiments~\citep{campagnerEtAl25}.
 
                 \item \href{https://bonsai-rx.org/machinelearning/}{Bonsai.ML}:
                     a machine learning package inside the Bonsai ecosystem for
                     real-time experimental control (\href{
-                        https://gtr.ukri.org/find-research-and-innovation/project/1abb1f50-2405-4446-ad31-2030eff0e6f0}{supported
-                    by the BBSRC}).
+                        https://gtr.ukri.org/find-research-and-innovation/project/1abb1f50-2405-4446-ad31-2030eff0e6f0}{funded by BBSRC}).
 
             \end{itemize}
 
@@ -355,6 +356,8 @@ Time Series}
 
 \section{Sparse Variational Gaussian Process Factor Analysis (svGPFA)}
 
+\begin{comment}
+
 \begin{frame}{Motivations for svGPFA}
   \begin{itemize}
     \item \textbf{Direct point-process inference:} models spike times directly via non-Gaussian likelihoods without wide binning windows.
@@ -363,6 +366,8 @@ Time Series}
     \item \textbf{Tractable scalability:} uses sparse variational inducing points to handle non-conjugate likelihoods and long recordings.
   \end{itemize}
 \end{frame}
+
+\end{comment}
 
 \begin{frame}{GPFA model sketch}
 
@@ -439,6 +444,7 @@ By maximizing the following lower bound we estimate the approximate posterior di
 	\begin{align*}
         \log p(\mathcal{Y})\ge\sum_{n=1}^N\sum_{r=1}^R\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log p(y_{nr}|h_{nr}(\cdot))\right\}-\sum_{r=1}^R\sum_{k=1}^KKL(q(\mathbf{u}_{kr})||p(\mathbf{u}_{kr}))
 	\end{align*}
+    \flushright\citet{dunckerAndSahani18}
 	\normalsize
 
 \end{frame}
@@ -557,7 +563,7 @@ The latent variables are combined linearly to produced the log pre-intensity,
 $\mathbf{h}^{(r)}(t)$:
 
 \begin{align*}
-    \mathbf{h}^{(r)}(t)&=B\mathcolor{red}{G}D(t)+C\mathcolor{red}{X(t)}+\mathbf{d}\\
+    \mathbf{h}^{(r)}(t)&=B\mathcolor{red}{G}D(t)+C\mathcolor{red}{\mathbf{x}(t)}+\mathbf{d}\\
 	\text{where}&B\in\mathbb{R}^{N\times P},\;G\in\mathbb{R}^{P\times F},\;D(t)\in\mathbb{R}^F
 \end{align*}
 
@@ -566,7 +572,7 @@ $\mathbf{h}^{(r)}(t)$:
 \end{frame}
 
 
-\begin{frame}{MVPA-GPFA generative process (2/2)}
+\begin{frame}{GPFA-MVPA generative process (2/2)}
 
     \small
 We use:
@@ -602,7 +608,7 @@ By maximizing the following lower bound we estimate the approximate posterior di
 	\begin{align*}
         \log p(\mathcal{Y})\ge&\sum_{n=1}^N\sum_{r=1}^R\mathbb{E}_{q\left(h_{nr}(\cdot)\right)}\left\{\log p(y_{nr}|h_{nr}(\cdot))\right\}\\
 		&-\sum_{r=1}^R\sum_{k=1}^KKL(q(\mathbf{u}_{kr})||p(\mathbf{u}_{kr}))\\
-		&-\sum_{p=1}^P\sum_{f=1}^{F}KL(q(b[n,f])||p(b[n,f]))
+		&-\sum_{p=1}^P\sum_{f=1}^{F}KL(q(b[p,f])||p(b[p,f]))
 	\end{align*}
 	\normalsize
 
@@ -667,5 +673,35 @@ trial $r$. Then the expected log likelihood is:
 \end{frame}
 
 \section{Final remarks}
+
+\begin{frame}{Final remarks}
+	I hope this presentation has shown that I am experienced in:
+
+	\begin{itemize}
+    	\item I am experienced in \textbf{statistical software development},
+    	\item I have good knowledge of \textbf{variational learning}.
+	\end{itemize}
+
+	I have also tried to show that I have experience in:
+
+	\begin{itemize}
+    	\item \textbf{collaborating} with quantitative and experimental scientists
+    	\item \textbf{teaching} quantitative subjects to experimental audiences,
+    	\item \textbf{funding acquisition},
+    	\item \textbf{managing} teams of statistical software developers.
+	\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \begin{center}
+        Thank you!
+    \end{center}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+    \bibliographystyle{apalike}
+    \bibliography{latentVariableModels,longDurationExperimentation}
+\end{frame}
 
 \end{document} 
