@@ -227,6 +227,8 @@ Time Series}
 
 \end{frame}
 
+\begin{comment}
+
 \begin{frame}{Relevance of Linear Dynamical Systems}
 
     \begin{itemize}
@@ -247,6 +249,8 @@ Time Series}
     \end{itemize}
 
 \end{frame}
+
+\end{comment}
 
 \begin{frame}{Linear Dynamical Systems repository}
 
@@ -384,25 +388,25 @@ svGPFA infers $K$ latent variables for $R$ trials in the form of Gaussian
 processes:
 
 \begin{align*}
-    x_k^{(r)}(t)\sim GP(\mu_k(t), \kappa_k(t,t'))\quad k=1,\ldots,K
+    x_k^{(r)}(\cdot)\sim GP(\mu_k(\cdot), \kappa_k(\cdot,\cdot))\quad k=1,\ldots,K
 \end{align*}
 
-We concatenate the latent variables $x_k^{(r)}(t)$ into a latent vector
-$\mathbf{x}^{(r)}(t)$:
+We concatenate the latent variables $x_k^{(r)}(\cdot)$ into a latent vector
+$\mathbf{x}^{(r)}(\cdot)$:
 
 \begin{align*}
-    \mathbf{x}^{(r)}(t)=\left[\begin{array}{c}
-        x_1^{(r)}(t)\\
+    \mathbf{x}^{(r)}(\cdot)=\left[\begin{array}{c}
+        x_1^{(r)}(\cdot)\\
                             \vdots\\
-                            x_K^{(r)}(t)
+                            x_K^{(r)}(\cdot)
                         \end{array}\right]
 \end{align*}
 
-The latent variables are combined linearly to produced the log pre-intensity,
+The latent processes are combined linearly to produced the log pre-intensity,
 $\mathbf{h}^{(r)}(t)$:
 
 \begin{align*}
-    \mathbf{h}^{(r)}(t)=C\mathbf{x}^{(r)}(t)+\mathbf{d}
+    \mathbf{h}^{(r)}(\cdot)=C\mathbf{x}^{(r)}(\cdot)+\mathbf{d}
 \end{align*}
 
     \normalsize
@@ -417,7 +421,7 @@ The log pre-intensity of neuron $n$ and trial $r$ is exponentiated to produce th
 intensity function of neuron $n$ and trial $r$:
 
 \begin{align*}
-    \lambda_n^{(r)}(t)=\exp(h_n^{(r)}(t))
+    \lambda_n^{(r)}(\cdot)=\exp(h_n^{(r)}(\cdot))
     \label{eq:cif}
 \end{align*}
 
@@ -425,14 +429,14 @@ The conditional intensity function of neuron $n$ in trial $r$ is used to calcula
 probability of spikes $\{t_{i,n}\}_{i=1}^{\Phi(n,r)}$ in a trial $r$ of length $\tau$:
 
 \begin{align*}
-    P(\{t_{i,n}^{(r)}\}_{i=1}^{\Phi(n,r)}|\lambda_n^{(r)}(t))=\exp\left(-\int_0^\tau\lambda_n^{(r)}(t)dt\right)\prod_{i=1}^{\Phi(n,r)}\lambda_n^{(r)}(t_{i,n})
+    P(\{t_{i,n}^{(r)}\}_{i=1}^{\Phi(n,r)}|\lambda_n^{(r)}(\cdot))=\exp\left(-\int_0^\tau\lambda_n^{(r)}(t)dt\right)\prod_{i=1}^{\Phi(n,r)}\lambda_n^{(r)}(t_{i,n})
 \end{align*}
 
-    \normalsize
-
     \onslide<2>{\textcolor{red}{Variational inference inverts this generative
-    process and infers the latents $\{\mathbf{x}_k^{(r)}\}$ from the spike times
-    $\{t_{i,n}^{(r)}\}$}, as we outline next.}
+    process and infers the latents processes $\{\mathbf{x}_k^{(r)}(\cdot)\}$
+    from the spike times $\{t_{i,n}^{(r)}\}$}, as we outline next.}
+
+    \normalsize
 
 \end{frame}
 
@@ -563,7 +567,7 @@ The latent variables are combined linearly to produced the log pre-intensity,
 $\mathbf{h}^{(r)}(t)$:
 
 \begin{align*}
-    \mathbf{h}^{(r)}(t)&=B\mathcolor{red}{G}D(t)+C\mathcolor{red}{\mathbf{x}(t)}+\mathbf{d}\\
+    \mathbf{h}^{(r)}(t)&=B\mathcolor{red}{G}D(t)+C\mathcolor{red}{\mathbf{x}^{(r)}(t)}+\mathbf{d}\\
 	\text{where}&B\in\mathbb{R}^{N\times P},\;G\in\mathbb{R}^{P\times F},\;D(t)\in\mathbb{R}^F
 \end{align*}
 
